@@ -356,6 +356,44 @@
       cursor: not-allowed;
     }
 
+    .lgpd-box {
+      background: #F9FAFB;
+      border: 1px solid #E5E7EB;
+      border-radius: 8px;
+      padding: 12px 14px;
+      margin: 10px 0 16px;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .lgpd-box input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      margin-top: 2px;
+      accent-color: var(--primary);
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    .lgpd-box label {
+      font-size: 12.5px;
+      font-weight: 400;
+      color: var(--muted);
+      margin-bottom: 0;
+      line-height: 1.45;
+      cursor: pointer;
+    }
+
+    .hp-field {
+      position: absolute;
+      left: -9999px;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+      pointer-events: none;
+    }
+
     .loading-overlay {
       display: none;
       text-align: center;
@@ -495,10 +533,64 @@
 
           <div class="form-group">
             <label for="cargo">Cargo <span class="required">*</span></label>
-            <input type="text" id="cargo" name="cargo" placeholder="Ex.: Professor, Técnico Administrativo, Enfermeiro..." required />
+            <input type="text" id="cargo" name="cargo" placeholder="Ex.: Policial Científico, Perito Criminal..." required />
           </div>
 
-          <div class="section-title">2. Documentos Obrigatórios</div>
+          <div class="section-title">2. Endereço</div>
+
+          <div class="row-2">
+            <div class="form-group">
+              <label for="cep">CEP <span class="required">*</span></label>
+              <input type="tel" id="cep" name="cep" placeholder="00000-000" maxlength="9" required inputmode="numeric" />
+            </div>
+
+            <div class="form-group">
+              <label for="uf">Estado (UF) <span class="required">*</span></label>
+              <select id="uf" name="uf" required>
+                <option value="">Selecione...</option>
+                <option value="AC">AC</option><option value="AL">AL</option><option value="AP">AP</option>
+                <option value="AM">AM</option><option value="BA">BA</option><option value="CE">CE</option>
+                <option value="DF">DF</option><option value="ES">ES</option><option value="GO">GO</option>
+                <option value="MA">MA</option><option value="MT">MT</option><option value="MS">MS</option>
+                <option value="MG">MG</option><option value="PA">PA</option><option value="PB">PB</option>
+                <option value="PR">PR</option><option value="PE">PE</option><option value="PI">PI</option>
+                <option value="RJ">RJ</option><option value="RN">RN</option><option value="RS">RS</option>
+                <option value="RO">RO</option><option value="RR">RR</option><option value="SC">SC</option>
+                <option value="SP">SP</option><option value="SE">SE</option><option value="TO">TO</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="logradouro">Rua / Avenida <span class="required">*</span></label>
+            <input type="text" id="logradouro" name="logradouro" placeholder="Ex.: Av. Nossa Senhora dos Navegantes" required />
+          </div>
+
+          <div class="row-2">
+            <div class="form-group">
+              <label for="numero">Número <span class="required">*</span></label>
+              <input type="text" id="numero" name="numero" placeholder="Ex.: 955 ou S/N" required />
+            </div>
+
+            <div class="form-group">
+              <label for="complemento">Complemento</label>
+              <input type="text" id="complemento" name="complemento" placeholder="Apto, Bloco, Casa... (opcional)" />
+            </div>
+          </div>
+
+          <div class="row-2">
+            <div class="form-group">
+              <label for="bairro">Bairro <span class="required">*</span></label>
+              <input type="text" id="bairro" name="bairro" placeholder="Digite o bairro" required />
+            </div>
+
+            <div class="form-group">
+              <label for="cidade">Cidade <span class="required">*</span></label>
+              <input type="text" id="cidade" name="cidade" placeholder="Digite a cidade" required />
+            </div>
+          </div>
+
+          <div class="section-title">3. Documentos Obrigatórios</div>
 
           <!-- BLOCO RG / CNH -->
           <div class="upload-box">
@@ -532,6 +624,23 @@
             <input id="compCamera" class="hidden-input" type="file" accept="image/*" capture="environment" />
             <input id="compArquivo" class="hidden-input" type="file" accept="image/*,.pdf" multiple />
             <div id="compList" class="file-list"></div>
+          </div>
+
+          <!-- Campo invisível anti-spam -->
+          <div class="hp-field" aria-hidden="true">
+            <label for="website_hp">Não preencha este campo</label>
+            <input type="text" id="website_hp" name="website_hp" tabindex="-1" autocomplete="off" />
+          </div>
+
+          <!-- Termo de Ciência LGPD -->
+          <div class="lgpd-box">
+            <input type="checkbox" id="aceiteLgpd" name="aceiteLgpd" required />
+            <label for="aceiteLgpd">
+              Declaro que autorizo o tratamento dos meus dados pessoais e documentos pelo escritório
+              <strong>APD — Almeida &amp; Pandolfi Damico Advogados</strong>, exclusivamente para fins de cadastro e
+              atendimento jurídico, nos termos da Lei Geral de Proteção de Dados (Lei n.º 13.709/2018).
+              Canal de atendimento: <strong>contato@apd.adv.br</strong>. <span class="required">*</span>
+            </label>
           </div>
 
           <div id="loadingBox" class="loading-overlay">
@@ -591,6 +700,26 @@
         v = v.replace(/^(\d*)/, '($1');
       }
       e.target.value = v;
+    });
+
+    // Máscara de CEP + preenchimento automático via ViaCEP
+    document.getElementById('cep').addEventListener('input', function (e) {
+      var digits = e.target.value.replace(/\D/g, '').slice(0, 8);
+      e.target.value = digits.length > 5 ? digits.slice(0, 5) + '-' + digits.slice(5) : digits;
+
+      if (digits.length === 8) {
+        fetch('https://viacep.com.br/ws/' + digits + '/json/')
+          .then(function (r) { return r.json(); })
+          .then(function (data) {
+            if (data && !data.erro) {
+              if (data.logradouro) document.getElementById('logradouro').value = data.logradouro;
+              if (data.bairro) document.getElementById('bairro').value = data.bairro;
+              if (data.localidade) document.getElementById('cidade').value = data.localidade;
+              if (data.uf) document.getElementById('uf').value = data.uf;
+            }
+          })
+          .catch(function () {});
+      }
     });
 
     // Eventos dos inputs de arquivo/câmera
@@ -810,6 +939,15 @@
       var telefone = document.getElementById('telefone').value.trim();
       var email = document.getElementById('email').value.trim();
       var cargo = document.getElementById('cargo').value.trim();
+      var cep = document.getElementById('cep').value.trim();
+      var uf = document.getElementById('uf').value;
+      var logradouro = document.getElementById('logradouro').value.trim();
+      var numero = document.getElementById('numero').value.trim();
+      var complemento = document.getElementById('complemento').value.trim();
+      var bairro = document.getElementById('bairro').value.trim();
+      var cidade = document.getElementById('cidade').value.trim();
+      var aceiteLgpd = document.getElementById('aceiteLgpd').checked;
+      var honeypot = document.getElementById('website_hp').value.trim();
 
       if (nome.length < 3) return mostrarErro('Informe o seu Nome Completo.');
       if (!estadoCivil) return mostrarErro('Selecione o seu Estado Civil.');
@@ -817,8 +955,19 @@
       if (telefone.replace(/\D/g, '').length < 10) return mostrarErro('Informe um Telefone / WhatsApp válido com DDD.');
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return mostrarErro('Informe um endereço de E-mail válido.');
       if (!cargo) return mostrarErro('Informe o seu Cargo.');
+      if (cep.replace(/\D/g, '').length !== 8) return mostrarErro('Informe um CEP válido (8 dígitos).');
+      if (!logradouro) return mostrarErro('Informe a Rua / Avenida.');
+      if (!numero) return mostrarErro('Informe o Número do endereço.');
+      if (!bairro) return mostrarErro('Informe o Bairro.');
+      if (!cidade) return mostrarErro('Informe a Cidade.');
+      if (!uf) return mostrarErro('Selecione o Estado (UF).');
       if (estadoArquivos.rg.length === 0) return mostrarErro('Anexe ou tire foto do seu RG ou CNH.');
       if (estadoArquivos.comp.length === 0) return mostrarErro('Anexe ou tire foto do seu Comprovante de Residência.');
+      if (!aceiteLgpd) return mostrarErro('É necessário marcar a autorização da LGPD para enviar o cadastro.');
+
+      var enderecoFormatado = logradouro + ', nº ' + numero +
+        (complemento ? ', ' + complemento : '') +
+        ', ' + bairro + ', ' + cidade + '/' + uf + ', CEP ' + cep;
 
       var payload = {
         nome: nome,
@@ -827,6 +976,16 @@
         telefone: telefone,
         email: email,
         cargo: cargo,
+        endereco: enderecoFormatado,
+        cep: cep,
+        logradouro: logradouro,
+        numero: numero,
+        complemento: complemento,
+        bairro: bairro,
+        cidade: cidade,
+        uf: uf,
+        aceiteLgpd: aceiteLgpd,
+        honeypot: honeypot,
         arquivosRg: estadoArquivos.rg.map(function (a) {
           return { nomeOriginal: a.nomeOriginal, mimeType: a.mimeType, base64: a.base64 };
         }),
